@@ -9,9 +9,5 @@ coverage/
 .artifacts/
 playwright-report/
 test-results/
-# Personal legacy exports used for local migration analysis.
-/data/activities.ndjson
-/data/kinds.ndjson
-/data/manifest.json
-/data/mapping-decisions.json
-/data/import-report.json
+# Private exports, import inputs, mapping decisions and reports (no tracked fixtures).
+/data/

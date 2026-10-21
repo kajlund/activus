@@ -12,19 +12,19 @@ Recommended next work is an honest root `check` gate, a tested Node support decl
 
 ## 2. Repository structure overview
 
-| Location | Responsibility and observations |
-| --- | --- |
-| Root | Private ESM orchestration package; workspaces `packages/*`, `apps/*`; shared build/test/lint/format tools. |
-| `apps/api/src` | Hono startup/application separation, environment validation, PostgreSQL/Drizzle access, feature modules, colocated service tests. |
-| `apps/api/test` | API/unit tests and support; `integration/` contains separate guarded database tests. |
-| `apps/web/src`, `public` | Lit client, features, routing, styles, bundled font and icon assets. |
-| `apps/web/test`, `e2e` | jsdom Vitest tests and Playwright journeys respectively. |
-| `packages/contracts` | Shared runtime Zod schemas and transport types; emits JS and declarations consumed by API/web. |
-| `drizzle` | Eight numbered SQL migrations (`0000`–`0007`), snapshots, journal and migration notes. Keep SQL and metadata together. |
-| `scripts/import` | Legacy analysis and import maintenance tooling; explicit apply modes exist and can write to the database. |
-| `.doc` | Architecture, design and substantial historical implementation/verification documentation. |
-| `data`, `.artifacts` | Local private exports and verification artifacts; selected data filenames and artifacts are ignored. No files tracked under these two directories in the inspected index. |
-| `.vscode` | Tracked editor settings; acceptable local convention. |
+| Location                 | Responsibility and observations                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root                     | Private ESM orchestration package; workspaces `packages/*`, `apps/*`; shared build/test/lint/format tools.                                                                |
+| `apps/api/src`           | Hono startup/application separation, environment validation, PostgreSQL/Drizzle access, feature modules, colocated service tests.                                         |
+| `apps/api/test`          | API/unit tests and support; `integration/` contains separate guarded database tests.                                                                                      |
+| `apps/web/src`, `public` | Lit client, features, routing, styles, bundled font and icon assets.                                                                                                      |
+| `apps/web/test`, `e2e`   | jsdom Vitest tests and Playwright journeys respectively.                                                                                                                  |
+| `packages/contracts`     | Shared runtime Zod schemas and transport types; emits JS and declarations consumed by API/web.                                                                            |
+| `drizzle`                | Eight numbered SQL migrations (`0000`–`0007`), snapshots, journal and migration notes. Keep SQL and metadata together.                                                    |
+| `scripts/import`         | Legacy analysis and import maintenance tooling; explicit apply modes exist and can write to the database.                                                                 |
+| `.doc`                   | Architecture, design and substantial historical implementation/verification documentation.                                                                                |
+| `data`, `.artifacts`     | Local private exports and verification artifacts; selected data filenames and artifacts are ignored. No files tracked under these two directories in the inspected index. |
+| `.vscode`                | Tracked editor settings; acceptable local convention.                                                                                                                     |
 
 All three workspaces are private ESM packages at version `0.0.0`. API owns Hono, PostgreSQL, Drizzle ORM, Pino and Zod runtime dependencies. Web owns Lit, Zod, font and icon runtime dependencies, with Vite/jsdom/Playwright/axe tooling in devDependencies. Contracts owns Zod. The same exact Zod version in consumers and contracts is not evidence of redundant installation or obsolete usage; retain declarations where directly imported.
 
@@ -34,17 +34,17 @@ Root owns TypeScript, Vitest, Node types, concurrently and lint/format tools; AP
 
 Behavior below is established by manifest/config inspection, not successful execution during this audit.
 
-| Root command | Exists / actual behavior | Linksmith consistency |
-| --- | --- | --- |
-| `npm run dev` | Yes: builds contracts, then watches contracts/API/web concurrently; child exit stops siblings. API watches compiled contracts. | Same purpose; necessary extra shared-package stage. |
-| `npm run build` | Yes: contracts → API compilation → web typecheck and Vite bundle. | Same production-artifact purpose; dependency order is appropriate. API build excludes tests. |
-| `npm start` | Yes: delegates to API `node dist/server.js`. API serves built web when its static directory exists. | Same compiled-start convention. Requires prior builds, runtime dependencies and a reachable configured database. |
-| `npm test` | Yes: builds contracts, then runs workspace tests with `--if-present`; API uses Vitest once, excluding `test/integration/**`; web runs jsdom Vitest once. | Broader real coverage than Linksmith API-only testing. Contracts has no dummy suite. Future workspaces with tests must join this orchestration; missing scripts are silently skipped. |
-| `npm run lint` | Yes: `eslint . --max-warnings 0`. | Matches reference entry point and warning policy; globals differ. |
-| `npm run format` | Yes: `prettier --write .`. | Matches; intentionally writes supported nonignored files. Not run. |
-| `npm run format:check` | Yes: `prettier --check .`. | Matches nonwriting formatting validation. |
-| `npm run typecheck` | Yes: builds contracts, then requires `typecheck` in every workspace. | Same checking intent, but writes ignored contracts output before checks. Do not describe as entirely nonwriting. |
-| `npm run check` | **No.** | Missing useful reference gate: typecheck → lint → tests, stopping on failure. Add real orchestration only. |
+| Root command           | Exists / actual behavior                                                                                                                                 | Linksmith consistency                                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Yes: builds contracts, then watches contracts/API/web concurrently; child exit stops siblings. API watches compiled contracts.                           | Same purpose; necessary extra shared-package stage.                                                                                                                                   |
+| `npm run build`        | Yes: contracts → API compilation → web typecheck and Vite bundle.                                                                                        | Same production-artifact purpose; dependency order is appropriate. API build excludes tests.                                                                                          |
+| `npm start`            | Yes: delegates to API `node dist/server.js`. API serves built web when its static directory exists.                                                      | Same compiled-start convention. Requires prior builds, runtime dependencies and a reachable configured database.                                                                      |
+| `npm test`             | Yes: builds contracts, then runs workspace tests with `--if-present`; API uses Vitest once, excluding `test/integration/**`; web runs jsdom Vitest once. | Broader real coverage than Linksmith API-only testing. Contracts has no dummy suite. Future workspaces with tests must join this orchestration; missing scripts are silently skipped. |
+| `npm run lint`         | Yes: `eslint . --max-warnings 0`.                                                                                                                        | Matches reference entry point and warning policy; globals differ.                                                                                                                     |
+| `npm run format`       | Yes: `prettier --write .`.                                                                                                                               | Matches; intentionally writes supported nonignored files. Not run.                                                                                                                    |
+| `npm run format:check` | Yes: `prettier --check .`.                                                                                                                               | Matches nonwriting formatting validation.                                                                                                                                             |
+| `npm run typecheck`    | Yes: builds contracts, then requires `typecheck` in every workspace.                                                                                     | Same checking intent, but writes ignored contracts output before checks. Do not describe as entirely nonwriting.                                                                      |
+| `npm run check`        | **No.**                                                                                                                                                  | Missing useful reference gate: typecheck → lint → tests, stopping on failure. Add real orchestration only.                                                                            |
 
 Additional useful root scripts: `lint:fix`, `db:generate`, `db:migrate`, `db:check`, `test:db`, `test:browser`, `test:browser:edge`, `test:import`, `import:legacy`, and `audit`. Keep these functional distinctions; no aliases are needed merely for naming symmetry. `db:generate` and `db:migrate` are mutations, not audit checks. Browser commands build first and use the same preview port; documentation says to run them sequentially.
 
@@ -52,17 +52,17 @@ An eventual aggregate check should document the contracts build prerequisite. Ma
 
 ## 4. TypeScript and tooling comparison
 
-| Area | Activus | Linksmith / assessment |
-| --- | --- | --- |
-| Compiler | Root TypeScript `5.9.3`, shared by workspaces. | Workspace `7.0.2`. Major difference merits compatibility evaluation, not automatic upgrade. |
-| Base | ES2023, strict, skipLibCheck, isolatedModules, verbatimModuleSyntax, exact optional properties, unchecked-index checks, unused checks, override/fallthrough/casing checks. | Reference ES2022/strict base is less prescriptive. Preserve Activus's useful stricter checks and target unless measured compatibility requires change. |
-| API | NodeNext modules/resolution, ES2023 libraries, Node types; checks source, tests and `*.config.ts`; normal config noEmit. Build emits source only, excludes colocated tests, no source-map option. | Same Node ESM split between checking and production compilation. Lack of source maps is an optional debugging tradeoff, not a defect. |
-| Browser | ESNext/Bundler; DOM libraries; `useDefineForClassFields: false`; includes source, tests, e2e and Vite/Playwright configs. | Same appropriate browser/Node distinction and Lit setting. Activus checks more files; retain coverage. Node types are available to browser source because config shares one program; optionally split only if accidental Node APIs become a problem. |
-| Contracts | NodeNext; no ambient types; declaration emission; environment-independent source. | No Linksmith equivalent. Build-first exports are an intentional architectural requirement. |
-| ESLint | Flat recommended JS/TS config, underscore unused exceptions, Prettier last; no type-aware lint configuration. | Shared declared versions: ESLint `10.10.0`, JS config `10.0.1`, typescript-eslint `8.69.0`, prettier config `10.1.8`, globals `14.0.0`. Activus merges Node and browser globals everywhere; Linksmith scopes them. |
-| Prettier | `3.9.6`; single quotes, trailing commas, LF. Ignores builds, dependencies, lockfiles, artifacts, local data and `.doc`. | Matches core style. New `docs/` is checked while historical `.doc/` is excluded; document this distinction rather than reformat history. |
-| Vitest | Root exact `5.0.0`; API default discovery includes colocated tests and `test/`, excluding integration in normal script. Separate DB config serializes files and sets timeouts. Web config in `vite.config.ts` selects jsdom and `test/**/*.test.ts`. | Linksmith declares `^5.0.5`, API tests only. Same major, different patch/range and coverage. No standalone normal API or web Vitest config is missing by mistake. |
-| Browser verification | Playwright `1.63.0`, axe `4.13.0`, jsdom `29.1.1`; Chrome four viewport/theme projects, optional Edge hardening suite. | Activus-specific useful checks, not a requirement to add to Linksmith. |
+| Area                 | Activus                                                                                                                                                                                                                                              | Linksmith / assessment                                                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compiler             | Root TypeScript `5.9.3`, shared by workspaces.                                                                                                                                                                                                       | Workspace `7.0.2`. Major difference merits compatibility evaluation, not automatic upgrade.                                                                                                                                                          |
+| Base                 | ES2023, strict, skipLibCheck, isolatedModules, verbatimModuleSyntax, exact optional properties, unchecked-index checks, unused checks, override/fallthrough/casing checks.                                                                           | Reference ES2022/strict base is less prescriptive. Preserve Activus's useful stricter checks and target unless measured compatibility requires change.                                                                                               |
+| API                  | NodeNext modules/resolution, ES2023 libraries, Node types; checks source, tests and `*.config.ts`; normal config noEmit. Build emits source only, excludes colocated tests, no source-map option.                                                    | Same Node ESM split between checking and production compilation. Lack of source maps is an optional debugging tradeoff, not a defect.                                                                                                                |
+| Browser              | ESNext/Bundler; DOM libraries; `useDefineForClassFields: false`; includes source, tests, e2e and Vite/Playwright configs.                                                                                                                            | Same appropriate browser/Node distinction and Lit setting. Activus checks more files; retain coverage. Node types are available to browser source because config shares one program; optionally split only if accidental Node APIs become a problem. |
+| Contracts            | NodeNext; no ambient types; declaration emission; environment-independent source.                                                                                                                                                                    | No Linksmith equivalent. Build-first exports are an intentional architectural requirement.                                                                                                                                                           |
+| ESLint               | Flat recommended JS/TS config, underscore unused exceptions, Prettier last; no type-aware lint configuration.                                                                                                                                        | Shared declared versions: ESLint `10.10.0`, JS config `10.0.1`, typescript-eslint `8.69.0`, prettier config `10.1.8`, globals `14.0.0`. Activus merges Node and browser globals everywhere; Linksmith scopes them.                                   |
+| Prettier             | `3.9.6`; single quotes, trailing commas, LF. Ignores builds, dependencies, lockfiles, artifacts, local data and `.doc`.                                                                                                                              | Matches core style. New `docs/` is checked while historical `.doc/` is excluded; document this distinction rather than reformat history.                                                                                                             |
+| Vitest               | Root exact `5.0.0`; API default discovery includes colocated tests and `test/`, excluding integration in normal script. Separate DB config serializes files and sets timeouts. Web config in `vite.config.ts` selects jsdom and `test/**/*.test.ts`. | Linksmith declares `^5.0.5`, API tests only. Same major, different patch/range and coverage. No standalone normal API or web Vitest config is missing by mistake.                                                                                    |
+| Browser verification | Playwright `1.63.0`, axe `4.13.0`, jsdom `29.1.1`; Chrome four viewport/theme projects, optional Edge hardening suite.                                                                                                                               | Activus-specific useful checks, not a requirement to add to Linksmith.                                                                                                                                                                               |
 
 The reference explicitly notes a separate compiler for its linter peer range. Activus's declared compiler major differs; actual installed peer compatibility was not validated with npm. Avoid forced deduplication or overrides just for cross-repository symmetry.
 
@@ -70,30 +70,30 @@ The reference explicitly notes a separate compiler for its linter peer range. Ac
 
 Commands attempted on 2026-10-21:
 
-| Command | Result |
-| --- | --- |
-| `node --version` | Passed: `v26.12.0`. This identifies the audit shell, not the server or a tested application support baseline. |
-| `npm --version` | Exit 1, NVM4306 trust enforcement; npm version unavailable. |
-| `npm audit --omit=dev --json` | Exit 1 before npm execution; **production vulnerability count/severity unknown**. |
-| `npm audit --json` | Exit 1 before npm execution; **full-tree and development vulnerability count/severity unknown**. |
-| `npm outdated --json` | Exit 1 before npm execution; registry latest/wanted versions unknown. |
+| Command                       | Result                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `node --version`              | Passed: `v26.12.0`. This identifies the audit shell, not the server or a tested application support baseline. |
+| `npm --version`               | Exit 1, NVM4306 trust enforcement; npm version unavailable.                                                   |
+| `npm audit --omit=dev --json` | Exit 1 before npm execution; **production vulnerability count/severity unknown**.                             |
+| `npm audit --json`            | Exit 1 before npm execution; **full-tree and development vulnerability count/severity unknown**.              |
+| `npm outdated --json`         | Exit 1 before npm execution; registry latest/wanted versions unknown.                                         |
 
 The `--json` flag was added for structured capture. NVM rejected delegated `npm-cli.js` under its `v26.12.0` installation as untrusted and suggested `nvm reshim` or a trusted reinstall. No trust settings were changed and no bypass was used. After environment repair, rerun both audits; distinguish runtime findings from development/build/test exposure using actual dependency paths, rather than simply subtracting headline totals. The reference's historical user-reported zero-vulnerability result is not current evidence for either repository.
 
 Declared common dependencies:
 
-| Package | Activus | Linksmith |
-| --- | --- | --- |
-| TypeScript | `5.9.3` | `7.0.2` |
-| Node types | `22.20.1` | `24.19.1` |
-| Vitest | `5.0.0` | `^5.0.5` |
-| Vite | `8.2.2` | `8.3.3` |
-| Hono / Node server | `4.13.7` / `2.1.1` | `4.13.13` / `2.1.3` |
-| Drizzle ORM | `0.45.2` | `0.45.3` |
-| pg / Pino | `8.23.0` / `10.3.1` | `8.23.1` / `10.4.0` |
-| tsx | `4.23.13` | `4.23.15` |
-| Lit | `3.3.3` | `3.3.3` |
-| concurrently | `10.0.5` | `^10.0.5` |
+| Package            | Activus             | Linksmith           |
+| ------------------ | ------------------- | ------------------- |
+| TypeScript         | `5.9.3`             | `7.0.2`             |
+| Node types         | `22.20.1`           | `24.19.1`           |
+| Vitest             | `5.0.0`             | `^5.0.5`            |
+| Vite               | `8.2.2`             | `8.3.3`             |
+| Hono / Node server | `4.13.7` / `2.1.1`  | `4.13.13` / `2.1.3` |
+| Drizzle ORM        | `0.45.2`            | `0.45.3`            |
+| pg / Pino          | `8.23.0` / `10.3.1` | `8.23.1` / `10.4.0` |
+| tsx                | `4.23.13`           | `4.23.15`           |
+| Lit                | `3.3.3`             | `3.3.3`             |
+| concurrently       | `10.0.5`            | `^10.0.5`           |
 
 The significant declared major differences are TypeScript and Node types. Other shared runtime versions remain within the same majors; these differences alone do not justify upgrades. Zod, font/icons and browser-testing dependencies reflect Activus functionality; Linksmith's Markdown packages and dotenv reflect its own needs. Runtime schemas and Lit correctly remain runtime dependencies even when bundled.
 
@@ -112,22 +112,22 @@ The significant declared major differences are TypeScript and Node types. Other 
 
 Every finding below includes current behavior, reference comparison, action, priority and estimated implementation scope. Security findings are investigation needs, not confirmed vulnerabilities.
 
-| ID / category | Current / reference | Recommended action | Priority | Scope |
-| --- | --- | --- | --- | --- |
-| A1 — Recommended standardization | No root check; reference sequences typecheck/lint/tests. | Add that real gate; document contracts emission and keep formatting/build separately explicit. | Medium | Small |
-| A2 — Recommended standardization | Broad root Node range, absent workspace declarations/version file; reference tested `24.x` plus `.nvmrc`. | Verify on deployed Node 24 LTS, declare actually tested majors consistently in manifests/lock metadata/docs; optionally add version-manager hint. Evaluate future LTS intentionally, never treat 24 as permanent policy. | Medium | Small |
-| A3 — Recommended standardization | Node/browser globals merged globally; reference scopes environments. | Scope API/scripts/config Node globals and web browser globals; preserve legitimate test/config environments. | Medium | Small |
-| A4 — Recommended standardization | Reproducible lock/install convention exists; production build prerequisites are less explicit than reference. | Document dev-inclusive build install and separately validated production-only runtime procedure. | Medium | Small |
-| B1 — Activus-specific improvement | README phase/import/deferred descriptions conflict with current code/docs; reference documents current behavior. | Refresh current overview, command table and import warnings; link authoritative maintenance docs without rewriting historical reports. | Medium | Small |
-| B2 — Activus-specific improvement | Root tests skip absent workspace scripts; reference explicitly selects its only real suite. | Keep real API/web suites; document missing-script behavior and require future real suites in orchestration. No contracts placeholder test. | Low | Small |
-| C1 — Acceptable difference | Contracts workspace and ordered builds; reference has two apps only. | Retain architecture and build prerequisites. | Low | Small (retain) |
-| C2 — Acceptable difference | Root TS/Vitest, stricter ES2023 configs and more checked files/tests; reference uses workspace tools and ES2022. | Retain unless compatibility evidence supports changes; assess compiler upgrades separately. | Low | Small (retain) |
-| C3 — Acceptable difference | Exact pins, native env loader, port 3000, `.doc`, root migrations; reference has some ranges, dotenv, port 8080, `docs`, API migrations. | Keep functional differences; no directory moves or new framework. | Low | Small (retain) |
-| C4 — Acceptable difference | Explicit guarded DB and isolated browser suites; reference has optional integration tests in API suite. | Preserve separate commands and honest coverage reporting. DB tests can migrate/write their dedicated test database; exclude them from this read-only audit. | Low | Small (retain) |
-| D1 — Potential issue | NVM blocks npm; production/dev vulnerabilities and outdated status unknown. | Repair trusted local runtime setup outside repository changes, rerun inventories and review actual paths/advisories before selecting fixes. | High | Small (initial investigation; fixes unknown) |
-| D2 — Potential issue | No validated concrete DreamQuest deployment runbook; source migration command needs tsx; reference has compiled production migration guidance. | Confirm existing server workflow, contracts/workspace layout, static assets, runtime-only dependencies and explicit migration invocation in staging. Document backups and service environment. | High | Medium |
-| D3 — Potential issue | Selected data filenames ignored, other private input names can be staged; reference excludes local data. | Decide whether all `data/` is private; broaden ignore rules or enumerate every private format and preserve any intentional fixtures explicitly. | Medium | Small |
-| D4 — Potential issue | Toolchain uses TS 5 and Node 22 types while reference uses TS 7/Node 24 types; peer/install validation unavailable. | Verify clean install and compiler/linter compatibility on chosen supported runtime; align Node types intentionally. Do not force an upgrade solely for version equality. | Medium | Medium |
+| ID / category                     | Current / reference                                                                                                                            | Recommended action                                                                                                                                                                                                       | Priority | Scope                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | -------------------------------------------- |
+| A1 — Recommended standardization  | No root check; reference sequences typecheck/lint/tests.                                                                                       | Add that real gate; document contracts emission and keep formatting/build separately explicit.                                                                                                                           | Medium   | Small                                        |
+| A2 — Recommended standardization  | Broad root Node range, absent workspace declarations/version file; reference tested `24.x` plus `.nvmrc`.                                      | Verify on deployed Node 24 LTS, declare actually tested majors consistently in manifests/lock metadata/docs; optionally add version-manager hint. Evaluate future LTS intentionally, never treat 24 as permanent policy. | Medium   | Small                                        |
+| A3 — Recommended standardization  | Node/browser globals merged globally; reference scopes environments.                                                                           | Scope API/scripts/config Node globals and web browser globals; preserve legitimate test/config environments.                                                                                                             | Medium   | Small                                        |
+| A4 — Recommended standardization  | Reproducible lock/install convention exists; production build prerequisites are less explicit than reference.                                  | Document dev-inclusive build install and separately validated production-only runtime procedure.                                                                                                                         | Medium   | Small                                        |
+| B1 — Activus-specific improvement | README phase/import/deferred descriptions conflict with current code/docs; reference documents current behavior.                               | Refresh current overview, command table and import warnings; link authoritative maintenance docs without rewriting historical reports.                                                                                   | Medium   | Small                                        |
+| B2 — Activus-specific improvement | Root tests skip absent workspace scripts; reference explicitly selects its only real suite.                                                    | Keep real API/web suites; document missing-script behavior and require future real suites in orchestration. No contracts placeholder test.                                                                               | Low      | Small                                        |
+| C1 — Acceptable difference        | Contracts workspace and ordered builds; reference has two apps only.                                                                           | Retain architecture and build prerequisites.                                                                                                                                                                             | Low      | Small (retain)                               |
+| C2 — Acceptable difference        | Root TS/Vitest, stricter ES2023 configs and more checked files/tests; reference uses workspace tools and ES2022.                               | Retain unless compatibility evidence supports changes; assess compiler upgrades separately.                                                                                                                              | Low      | Small (retain)                               |
+| C3 — Acceptable difference        | Exact pins, native env loader, port 3000, `.doc`, root migrations; reference has some ranges, dotenv, port 8080, `docs`, API migrations.       | Keep functional differences; no directory moves or new framework.                                                                                                                                                        | Low      | Small (retain)                               |
+| C4 — Acceptable difference        | Explicit guarded DB and isolated browser suites; reference has optional integration tests in API suite.                                        | Preserve separate commands and honest coverage reporting. DB tests can migrate/write their dedicated test database; exclude them from this read-only audit.                                                              | Low      | Small (retain)                               |
+| D1 — Potential issue              | NVM blocks npm; production/dev vulnerabilities and outdated status unknown.                                                                    | Repair trusted local runtime setup outside repository changes, rerun inventories and review actual paths/advisories before selecting fixes.                                                                              | High     | Small (initial investigation; fixes unknown) |
+| D2 — Potential issue              | No validated concrete DreamQuest deployment runbook; source migration command needs tsx; reference has compiled production migration guidance. | Confirm existing server workflow, contracts/workspace layout, static assets, runtime-only dependencies and explicit migration invocation in staging. Document backups and service environment.                           | High     | Medium                                       |
+| D3 — Potential issue              | Selected data filenames ignored, other private input names can be staged; reference excludes local data.                                       | Decide whether all `data/` is private; broaden ignore rules or enumerate every private format and preserve any intentional fixtures explicitly.                                                                          | Medium   | Small                                        |
+| D4 — Potential issue              | Toolchain uses TS 5 and Node 22 types while reference uses TS 7/Node 24 types; peer/install validation unavailable.                            | Verify clean install and compiler/linter compatibility on chosen supported runtime; align Node types intentionally. Do not force an upgrade solely for version equality.                                                 | Medium   | Medium                                       |
 
 ## 8. Proposed implementation sequence
 
@@ -151,3 +151,29 @@ Every finding below includes current behavior, reference comparison, action, pri
 Only static repository inspection and the listed version/security inventory attempts were performed. Git status was initially clean. No app code, manifests, lockfiles, migration files or deployment configuration were changed. No installs, fixes, builds, formatters, import commands, migrations, server startup or database tests were run; several would write generated files or database records and violate this audit's constraints. npm validation commands were not pursued after the trust failure. Historical passing results in `.doc` and Linksmith's reference are not fresh verification.
 
 No registry advisory/outdated data, current upstream compatibility research, live server inspection, clean Linux install, production smoke test, comprehensive secret/history scan or backup validation was completed. A PowerShell JSON parsing attempt on the lockfile failed; its root/workspace metadata was inspected as text instead. Conclusions about scripts are static behavior assessments, not claims that those commands pass. Dependency and deployment recommendations remain subject to the investigation steps above.
+
+## 11. Implementation follow-up — 2026-10-21
+
+The original findings above remain a historical snapshot. Dependency maintenance happened separately before this implementation; its updated manifest/lockfile versions were preserved, with no dependency changes in this task.
+
+Completed: added root `check` (typecheck → lint → tests, stopping on failure), narrowed root Node engines and matching lock metadata to `24.x`, added `.nvmrc` with `24`, scoped ESLint globals, ignored the entire private root `data/` directory (no tracked fixtures existed), clarified `.env.example`, refreshed current README descriptions/commands and added [deployment documentation](deployment.md). Root-only engines remain sufficient for this private repository's root installation workflow; no duplicate workspace declarations were added.
+
+Node selected `v24.22.0` after adding the version hint. This replaces the unsupported inference from the previously active Node 26 environment. Node 24 is the current tested baseline, not a permanent DreamQuest policy; future supported LTS upgrades require deliberate compatibility/security evaluation.
+
+| Verification                         | Implementation result                                                                                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run typecheck`                  | Passed across all three workspaces, including contracts prerequisite.                                                                                                    |
+| `npm test`                           | Passed: API 22 files / 373 tests; web 13 files / 174 tests; 547 total.                                                                                                   |
+| `npm run build`                      | Passed: contracts, API and Vite production bundle.                                                                                                                       |
+| `npm run lint`                       | Unavailable: NVM4306 before npm execution, including retry.                                                                                                              |
+| `npm run check`                      | Unavailable: same trust failure, including retry; individual typecheck/tests do not establish aggregate success.                                                         |
+| `npm run format:check`               | Unavailable: same trust failure, including retry. Changed supported files were formatted separately with installed Prettier, without formatting historical `.doc` files. |
+| `npm audit --omit=dev` / `npm audit` | Both unavailable: same trust failure, including retry. Current production/development vulnerability counts remain unconfirmed.                                           |
+
+NVM enforcement was intermittent: typecheck, test and build executed normally, while the other listed commands were rejected as untrusted delegated npm scripts. No NVM trust settings were altered or bypassed. Rerun unavailable npm checks locally after repairing the trusted installation. No clean dependency install, DB integration test, browser suite, import, migration or deployment was performed.
+
+Security context supplied by the user: production dependency verification passed, critical/high findings were addressed, and a moderate legacy esbuild-chain advisory remains in Drizzle Kit development tooling. This is a known reported development-tooling issue, **not independently reconfirmed by this session's blocked audits**. No forced fix, override, downgrade or unrelated upgrade was applied.
+
+Deployment evidence now includes external `../../deploy.ps1` and `../../deploy.apps.json`: Activus builds in staging, prunes devDependencies, activates the release and restarts service `activus`, with process-health checking and directory rollback. Those files were not modified. Confirm the live systemd unit, Node runtime, build shell dependency-omission settings, retained workspace links, migration/backup procedure and public routing. The archive ignores neither `data/` nor `.artifacts/`; `.gitignore` does not prevent upload of those local files. This is documented for review without altering the existing deployment flow.
+
+Deliberately retained differences: contracts workspace and compilation prerequisite (including ignored output during typecheck/check), root TypeScript/Vitest ownership, TS 5/stricter ES2023 checking, API plus web unit suites and separate DB/browser tests, native env loading, existing ports, root migrations and historical `.doc` organization. Build and format checking remain separate from `check`. Historical implementation reports and application logic were not changed.

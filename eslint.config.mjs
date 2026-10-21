@@ -26,7 +26,6 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -37,6 +36,22 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: [
+      'apps/api/**/*.ts',
+      'scripts/**/*.{js,mjs,cjs}',
+      '**/*.config.{js,mjs,cjs,ts}',
+    ],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: [
+      'apps/web/src/**/*.ts',
+      'apps/web/test/**/*.ts',
+      'apps/web/e2e/**/*.ts',
+    ],
+    languageOptions: { globals: globals.browser },
   },
   prettier,
 );

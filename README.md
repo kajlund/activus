@@ -1,13 +1,16 @@
 # Activus
 
-Activus training journal, through phase 3E: PostgreSQL configuration, activity and tag APIs plus a Lit client for configuration management, activity entry and a filterable activity journal. Design and architecture are defined in `.doc/visual-design.md` and `.doc/technical-architecture.md`.
+Activus is a training journal with PostgreSQL-backed configuration, activities, tags, goals, progress trends and personal records, plus a Lit client and legacy-import maintenance tooling. Design and architecture are defined in `.doc/visual-design.md` and `.doc/technical-architecture.md`.
 
 ## Setup
 
-Use Node.js 22.13+ (22.x), 24+, or a newer supported even release and npm (included with Node.js). Dependencies are pinned exactly and recorded in `package-lock.json`.
+Use Node.js 24 LTS and npm (included with Node.js). Root `engines.node` declares `24.x`; `.nvmrc` contains `24` as a development hint, without requiring an exact patch. DreamQuest evaluates major-version upgrades deliberately for security, compatibility and maintenance; security fixes may accelerate upgrades. Node 24 is the current baseline, not a permanent policy. Dependencies are pinned exactly and recorded in `package-lock.json`.
+
+Typecheck, build and 547 API/client tests passed on Node 24.22.0 during standardization. NVM trust enforcement blocked lint, the aggregate check, formatting check and security audits; see the [audit follow-up](docs/dreamquest-standardization-audit.md#11-implementation-follow-up--2026-10-21). Other majors are not claimed as supported.
 
 ```sh
-npm ci
+npm ci --include=dev
+# Configure .env before explicitly applying development migrations.
 npm run db:migrate
 npm run dev
 ```
@@ -22,21 +25,27 @@ Open <http://localhost:5173>. Vite proxies `/api` to the API on port 3000 (or `P
 
 ## Commands
 
-| Command                                  | Purpose                                                                                         |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`                            | Start all development watchers                                                                  |
-| `npm run build`                          | Build contracts, Node API, and static web assets                                                |
-| `npm run typecheck`                      | Check all source, tests, and Vite configuration                                                 |
-| `npm test`                               | Run API and client Vitest tests                                                                 |
-| `npm run test:browser`                   | Run isolated Chrome configuration, entry and journal journeys in four screen/theme combinations |
-| `npm run lint`                           | Run ESLint with zero warnings allowed                                                           |
-| `npm run format`                         | Format project files                                                                            |
-| `npm run format:check`                   | Check formatting                                                                                |
-| `npm run start --workspace @activus/api` | Run the compiled API after building                                                             |
-| `npm run db:generate`                    | Generate SQL and snapshots from the Drizzle schema, offline                                     |
-| `npm run db:check`                       | Check Drizzle migration history consistency, offline                                            |
-| `npm run db:migrate`                     | Apply committed migrations using validated `DATABASE_URL`                                       |
-| `npm run test:db`                        | Run real PostgreSQL tests against guarded `TEST_DATABASE_URL`                                   |
+| Command                           | Purpose                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Start all development watchers                                                                  |
+| `npm run build`                   | Build contracts, Node API, and static web assets                                                |
+| `npm run typecheck`               | Check all source, tests, and Vite configuration                                                 |
+| `npm test`                        | Run API and client Vitest tests                                                                 |
+| `npm run test:browser`            | Run isolated Chrome configuration, entry and journal journeys in four screen/theme combinations |
+| `npm run lint`                    | Run ESLint with zero warnings allowed                                                           |
+| `npm run format`                  | Format project files                                                                            |
+| `npm run format:check`            | Check formatting                                                                                |
+| `npm start`                       | Run the compiled API and serve built web assets after building                                  |
+| `npm run db:generate`             | Generate SQL and snapshots from the Drizzle schema, offline                                     |
+| `npm run db:check`                | Check Drizzle migration history consistency, offline                                            |
+| `npm run db:migrate`              | Apply committed migrations using validated `DATABASE_URL`                                       |
+| `npm run test:db`                 | Run real PostgreSQL tests against guarded `TEST_DATABASE_URL`                                   |
+| `npm run check`                   | Run typecheck, lint and tests in sequence; stop on first failure                                |
+| `npm run test:browser:edge`       | Run optional installed Edge hardening journeys                                                  |
+| `npm run test:import`             | Run import unit tests without applying imports                                                  |
+| `npm run import:legacy -- --help` | Show legacy-import maintenance options                                                          |
+
+`npm run check` preserves contracts compilation: typecheck and tests first build ignored `packages/contracts/dist`. Build and `format:check` remain separate gates. Run `npm run check`, `npm run format:check`, and `npm run build` before submitting changes. Root tests run the real API/web suites; workspaces without test scripts are skipped. Add real suites to orchestration when introduced, without dummy tests.
 
 `npm test` runs unit, direct Hono API, and client tests without a database or TCP listener. `npm run test:db` is separate and uses real PostgreSQL, never SQLite or a test double. Client tests use jsdom. Manrope is bundled from a local dependency, with system fallbacks and no font CDN requests.
 
@@ -82,7 +91,7 @@ apps/web/
   test/              Shell, API-client and configuration component tests
   e2e/               Isolated Playwright journeys and HTTP fixture
 packages/contracts/  Health, configuration, activity, tag, unit and error contracts
-scripts/import/      Legacy export analysis and Phase 5B dry-run CLI (no apply mode)
+scripts/import/      Legacy analysis, preview and explicit database apply maintenance CLI
 drizzle/             Generated SQL migrations and snapshots
 ```
 
@@ -104,7 +113,7 @@ Requests have cancellation, a 15-second timeout, response-schema validation, saf
 
 Complete-list transactional reorder endpoints remain deferred by the backend. The client preserves server order and offers ordinary numeric order edits; there is no drag reordering or sequence of per-row reorder writes.
 
-Browser tests use installed Google Chrome (`channel: chrome`). If Chrome is unavailable, install it or run `npm exec --workspace @activus/web -- playwright install chrome`. `npm run test:browser` builds the web client, then starts and stops an isolated Vite preview server on port 4173. Every API request is intercepted by deterministic test-created state; no development or production database is accessed. Screenshots and failure traces are written under `.artifacts/phase-3a/` for all client phases. Tests run at 1440×1000 and 390×844 in light and dark themes. Static production hosting will need an SPA fallback for deep links when deployment is implemented.
+Browser tests use installed Google Chrome (`channel: chrome`). If Chrome is unavailable, install it or run `npm exec --workspace @activus/web -- playwright install chrome`. `npm run test:browser` builds the web client, then starts and stops an isolated Vite preview server on port 4173. Every API request is intercepted by deterministic test-created state; no development or production database is accessed. Screenshots and failure traces are written under `.artifacts/phase-3a/` for all client phases. Tests run at 1440×1000 and 390×844 in light and dark themes. The API serves an SPA fallback for client deep links when the built static directory exists.
 
 ## PostgreSQL setup and migrations
 
@@ -123,7 +132,7 @@ npm run db:migrate
 npm run dev
 ```
 
-For schema changes, edit `apps/api/src/db/schema.ts`, run `npm run db:generate`, inspect the generated SQL in `drizzle/`, and run `npm run db:check` before `npm run db:migrate`. Commit SQL and metadata together. The migration command uses the Drizzle migrator and its migration journal. There is no schema-push workflow, automatic migration, seed data, or production deployment configuration.
+For schema changes, edit `apps/api/src/db/schema.ts`, run `npm run db:generate`, inspect the generated SQL in `drizzle/`, and run `npm run db:check` before `npm run db:migrate`. Commit SQL and metadata together. The migration command uses the Drizzle migrator and its migration journal. There is no schema-push workflow, automatic migration, seed data, or repository-local production deployment configuration; see [DreamQuest deployment](docs/deployment.md) for the inspected external workflow.
 
 ## Activity-kind API and storage policy
 
@@ -351,11 +360,11 @@ Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `np
 
 See [the phase 3F report](.doc/phase-3f-core-journal-hardening-report.md) for test results, query measurements, accessibility evidence, and remaining verification limits.
 
-## Deferred after phase 3F
+## Remaining optional work
 
 Bulk reordering remains deferred: phase 2A did not establish a complete-list reorder pattern. Ordinary `sortOrder` edits remain available. Explicit inherited-definition overrides/hiding are deferred until their semantics are designed. Optional development seeds remain deferred; migrations contain no opinionated kinds.
 
-General reporting, personal-best calculations, tag analytics/grouping, authentication and legacy import remain deferred. Per-tag activity counts, deployment, Docker and chart selection remain deferred.
+General reporting beyond the implemented progress views, tag analytics/grouping, authentication, per-tag activity counts and Docker remain optional future work. Progress trends, personal records, goals and legacy import are implemented. Legacy import is retained for reconciliation after the completed migration; explicit apply modes write to the database and are not part of startup. See [import maintenance](scripts/import/README.md) before using it. The existing DreamQuest deployment is described in [deployment documentation](docs/deployment.md).
 
 ### Goals (Phase 4)
 
@@ -369,7 +378,7 @@ Quality commands: `npm test`, `npm run test:db` (guarded test database), `npm ru
 
 ## Linting and formatting
 
-All Dreamquest projects use the same ESLint and Prettier configuration, based on Activus. Run these commands from the repository root:
+Activus uses the shared DreamQuest ESLint and Prettier conventions. ESLint scopes Node globals to API/scripts/tooling, browser globals to client source and browser tests, and leaves shared contracts environment-independent. Run these commands from the repository root:
 
 ```sh
 npm run lint
@@ -379,3 +388,7 @@ npm run format:check
 ```
 
 ESLint checks supported JavaScript and TypeScript files and treats warnings as failures. Prettier formats its supported source, configuration, and documentation files with single quotes, trailing commas, and LF line endings. Dependencies, generated builds and test output, local data, editor settings, archived artifacts, and dependency lockfiles are excluded. SQL and Nunjucks templates are outside the installed tools' supported file types.
+
+## Production operation
+
+See [DreamQuest deployment](docs/deployment.md) for the existing external PowerShell workflow, build/install order, compiled runtime, environment and migration requirements, and unverified service details. `npm start` delegates to `node apps/api/dist/server.js` via the API workspace; it does not build or migrate. Contracts must be built before dependent API/web packages; root build/dev/typecheck/test commands preserve that prerequisite.
