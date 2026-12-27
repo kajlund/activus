@@ -1668,6 +1668,7 @@ export class ActivityEditorPage extends LitElement {
       }
       .duration-inputs {
         display: flex;
+        flex-wrap: wrap;
         gap: 8px;
       }
       .duration-inputs .field {
@@ -1738,30 +1739,6 @@ export class ActivityEditorPage extends LitElement {
         }
         .context-panel {
           grid-template-columns: 1fr 1.5fr;
-        }
-        :host {
-          height: calc(100dvh - 120px);
-          display: flex;
-          flex-direction: column;
-        }
-        form {
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-          min-height: 0;
-        }
-        form > fieldset {
-          display: flex;
-          flex-direction: column;
-          min-height: 0;
-          flex: 1;
-        }
-        section {
-          flex-shrink: 0;
-        }
-        section.expanded {
-          flex: 1;
-          flex-shrink: 1;
         }
       }
       @media (max-width: 768px) {

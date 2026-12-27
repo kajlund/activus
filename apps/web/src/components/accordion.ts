@@ -67,8 +67,7 @@ export const accordionStyles = css`
   }
   .accordion-panel {
     padding: 16px;
-    min-height: 0;
-    overflow: auto;
+    /* Panels grow with their content; the page owns vertical scrolling. */
   }
   @media (max-width: 600px) {
     .accordion-label {

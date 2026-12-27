@@ -89,23 +89,12 @@ test('compact editor, live themes, keyboard accordion and persisted summaries', 
           ),
         )
         .toBe(true);
+      await page
+        .getByRole('button', { name: 'Save activity', exact: true })
+        .scrollIntoViewIfNeeded();
       await expect(
         page.getByRole('button', { name: 'Save activity', exact: true }),
       ).toBeInViewport();
-      if (width! >= 1440) {
-        await expect
-          .poll(() =>
-            page.evaluate(
-              () => document.documentElement.scrollHeight <= innerHeight,
-            ),
-          )
-          .toBe(true);
-        await expect(
-          page.getByRole('button', { name: 'Save activity', exact: true }),
-        ).toBeInViewport();
-        for (const id of ['activity', 'timing', 'measurements', 'context'])
-          await expect(page.locator(`#${id}-trigger`)).toBeInViewport();
-      }
     }
     await page.screenshot({
       path: info.outputPath(`editor-${width}.png`),
@@ -155,13 +144,7 @@ test('compact editor, live themes, keyboard accordion and persisted summaries', 
     'context',
   ] as const) {
     await editorSection(page, section);
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => document.documentElement.scrollHeight <= innerHeight,
-        ),
-      )
-      .toBe(true);
+    await expect(page.locator(`#${section}-panel`)).toBeVisible();
   }
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(
@@ -217,11 +200,12 @@ test('kind tiles scale, keyboard selection works, and mobile navigation dismisse
   ).toBeChecked();
   await page.getByLabel('Find activity kind').fill('');
   await expect(page.locator('input[name=activityKind]')).toHaveCount(21);
-  await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.scrollHeight <= innerHeight),
-    )
-    .toBe(true);
+  await page
+    .getByLabel('Activity name', { exact: true })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByLabel('Activity name', { exact: true }),
+  ).toBeInViewport();
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole('button', { name: 'Navigation', exact: true });
   await menu.click();
